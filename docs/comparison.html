@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparison — Signet.js</title>
+  <meta name="description" content="How Signet.js compares to Alpine.js, petite-vue, HTMX, and Stimulus. Understand trade-offs and when to choose each." />
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from './src/signet.js';
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+    createApp({ dark: darkSignal, menuOpen: false, get themeIcon() { return this.dark ? '☀️' : '🌙'; } }).mount('#site-nav');
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2"><span class="text-blue-500 text-lg">⚡</span> Signet.js</a>
+    <nav class="hidden md:flex items-center gap-0.5">
+      <a href="getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+      <a href="concepts.html"        class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+      <a href="directives.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+      <a href="api.html"             class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+      <a href="comparison.html"      class="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md" aria-current="page">Comparison</a>
+      <a href="examples/index.html"  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950">
+    <a href="getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="concepts.html"        class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+    <a href="directives.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+    <a href="api.html"             class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+    <a href="comparison.html"      class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md">Comparison</a>
+    <a href="examples/index.html"  class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+  <div class="mb-10">
+    <div class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">Comparison</div>
+    <h1 class="text-4xl font-bold mb-4">How does Signet.js compare?</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400">Honest trade-offs so you can pick the right tool for your project.</p>
+  </div>
+
+  <!-- Quick index -->
+  <nav class="mb-12 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl" aria-label="Page index">
+    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">On this page</div>
+    <div class="flex flex-wrap gap-2 text-sm">
+      <a href="#strengths"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-blue-600 dark:text-blue-400 hover:border-blue-400">Strengths</a>
+      <a href="#limitations" class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-blue-600 dark:text-blue-400 hover:border-blue-400">Limitations</a>
+      <a href="#table"       class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-blue-600 dark:text-blue-400 hover:border-blue-400">Comparison Table</a>
+      <a href="#when"        class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-blue-600 dark:text-blue-400 hover:border-blue-400">When to Use</a>
+      <a href="#alternatives"class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-blue-600 dark:text-blue-400 hover:border-blue-400">Alternatives Deep Dive</a>
+    </div>
+  </nav>
+
+  <!-- Strengths -->
+  <section id="strengths" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-6">Strengths</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ Tiny bundle</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Around 15KB minified (~5KB gzip) including the reactive runtime from <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">@preact/signals-core</code>. No other dependencies.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ CSP-safe by default</div>
+        <p class="text-sm text-green-700 dark:text-green-400">The default entry point uses a recursive descent parser — no <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">eval()</code>, no <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">new Function()</code>. Works in strict CSP environments without unsafe-eval.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ No build step</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Pure ESM. Drop a <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">&lt;script&gt;</code> tag or import as a module. No bundler, no compiler, no CLI.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ Fine-grained reactivity</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Powered by <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">@preact/signals-core</code>. Only the exact DOM nodes that depend on a changed signal are updated — no re-rendering, no diffing.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ Zero footprint on the DOM</div>
+        <p class="text-sm text-green-700 dark:text-green-400">All <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">js-*</code> attributes are stripped from the DOM after binding. The HTML you ship to users is clean.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ HTML-first</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Write interactivity in HTML attributes. No JavaScript required for simple use cases with <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">defer init</code>.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ Composable scopes</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Nested <code class="bg-green-100 dark:bg-green-900 px-1 rounded text-xs">js-scope</code> elements form a prototype chain. Children inherit parent state; local changes don't pollute parent scope.</p>
+      </div>
+      <div class="p-5 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-900 rounded-xl">
+        <div class="font-semibold text-green-800 dark:text-green-300 mb-2">✓ Tree-shakeable</div>
+        <p class="text-sm text-green-700 dark:text-green-400">Module architecture lets bundlers tree-shake unused directives and the CSP-safe parser when using the unsafe entry point.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Limitations -->
+  <section id="limitations" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-6">Limitations</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ Limited expression syntax</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400">The CSP-safe parser doesn't support destructuring or multi-statement blocks. Complex logic should live in methods on your scope object. The <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">signet-unsafe.js</code> entry point accepts full JavaScript via <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">new Function()</code> if needed.</p>
+      </div>
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ No components</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400">Signet.js has no component model or slots. You can compose behaviors with nested scopes and custom directives, but it's not a replacement for component-based frameworks.</p>
+      </div>
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ No route management</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400">Single-page application routing is out of scope. Signet.js works per-page, not across navigations.</p>
+      </div>
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ No SSR hydration (yet)</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400">There is no dedicated hydration mode for server-rendered HTML. Mounting replaces children in <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">js-if</code>/<code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">js-for</code> blocks.</p>
+      </div>
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ Key-less list reconciliation</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400"><code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">js-for</code> re-creates all DOM nodes on every list change when the array length changes, and reuses nodes via in-place signal updates when it stays the same. No keyed diffing.</p>
+      </div>
+      <div class="p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-xl">
+        <div class="font-semibold text-amber-800 dark:text-amber-300 mb-2">⚠ Smaller ecosystem</div>
+        <p class="text-sm text-amber-700 dark:text-amber-400">Compared to Alpine.js or petite-vue, there are fewer community plugins, examples, and integrations. This is a young library.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison table -->
+  <section id="table" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-6">Comparison Table</h2>
+    <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
+      <table class="w-full text-sm min-w-[640px]">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-3 text-gray-700 dark:text-gray-300 font-semibold w-36">Feature</th>
+            <th class="px-4 py-3 text-blue-600 dark:text-blue-400 font-semibold">Signet.js</th>
+            <th class="px-4 py-3 text-gray-600 dark:text-gray-400 font-semibold">Alpine.js</th>
+            <th class="px-4 py-3 text-gray-600 dark:text-gray-400 font-semibold">petite-vue</th>
+            <th class="px-4 py-3 text-gray-600 dark:text-gray-400 font-semibold">HTMX</th>
+            <th class="px-4 py-3 text-gray-600 dark:text-gray-400 font-semibold">Stimulus</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+          <tr class="text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Bundle size</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400 font-medium">~5KB gz</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">~40KB (min+gz)</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">~6KB</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">~14KB</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">~11KB</td>
+          </tr>
+          <tr class="bg-gray-50/50 dark:bg-gray-900/50 text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Reactivity</td>
+            <td class="px-4 py-3 text-gray-700 dark:text-gray-300">Signals</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">Proxy (Vue-like)</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">Proxy (Vue core)</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">Server-driven AJAX</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">DOM mutation callbacks</td>
+          </tr>
+          <tr class="text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">CSP-safe</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (default)</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">✗ (uses eval)</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">✗ (uses Function)</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+          </tr>
+          <tr class="bg-gray-50/50 dark:bg-gray-900/50 text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">No build step</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-amber-600 dark:text-amber-400">Bundler recommended</td>
+          </tr>
+          <tr class="text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Component model</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">✗</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (x-component)</td>
+            <td class="px-4 py-3 text-amber-600 dark:text-amber-400">Limited</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">✗</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (Controllers)</td>
+          </tr>
+          <tr class="bg-gray-50/50 dark:bg-gray-900/50 text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Transitions / animation</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">✗</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (x-transition)</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (v-show + CSS)</td>
+            <td class="px-4 py-3 text-amber-600 dark:text-amber-400">CSS only</td>
+            <td class="px-4 py-3 text-amber-600 dark:text-amber-400">CSS only</td>
+          </tr>
+          <tr class="text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Template syntax</td>
+            <td class="px-4 py-3 text-gray-700 dark:text-gray-300"><code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">js-*</code> attrs</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">x-*</code> attrs</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">v-*</code> attrs</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400"><code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">hx-*</code> attrs</td>
+            <td class="px-4 py-3 text-gray-600 dark:text-gray-400">data-* attrs + JS</td>
+          </tr>
+          <tr class="bg-gray-50/50 dark:bg-gray-900/50 text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Server integration</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">None</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">None</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">None</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (core feature)</td>
+            <td class="px-4 py-3 text-red-600 dark:text-red-400">None</td>
+          </tr>
+          <tr class="text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">TypeScript types</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓ (JSDoc)</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">✓</td>
+          </tr>
+          <tr class="bg-gray-50/50 dark:bg-gray-900/50 text-xs">
+            <td class="px-4 py-3 font-medium text-gray-700 dark:text-gray-300">Ecosystem maturity</td>
+            <td class="px-4 py-3 text-amber-600 dark:text-amber-400">New (2026)</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">Mature</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">Mature</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">Mature</td>
+            <td class="px-4 py-3 text-green-600 dark:text-green-400">Mature</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- When to use -->
+  <section id="when" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-6">When to choose Signet.js</h2>
+    <div class="space-y-4 mb-8">
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-green-500 text-lg flex-shrink-0">✓</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You need fine-grained reactivity with minimal footprint</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Signals mean only the exact DOM nodes that need an update are touched. No re-rendering, no dirty-checking, no full component re-evaluation.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-green-500 text-lg flex-shrink-0">✓</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Your environment has a strict Content Security Policy</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Government sites, banking apps, enterprise intranets — anywhere <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">unsafe-eval</code> is forbidden. Signet.js default entry is the only HTML-directive library that works out of the box.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-green-500 text-lg flex-shrink-0">✓</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You want to add interactivity to server-rendered HTML without a build pipeline</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Drop <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">&lt;script src="signet.js" defer init&gt;</code> in the <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">&lt;head&gt;</code>. Add <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">js-scope</code> to your HTML. You're done.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-green-500 text-lg flex-shrink-0">✓</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Bundle size is a hard constraint</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">E-commerce pages, landing pages, email-captured web views. Every kilobyte costs conversions. Signet.js + signals-core totals ~3KB.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-green-500 text-lg flex-shrink-0">✓</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You want to understand your tools completely</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">The entire source is &lt;1000 lines of readable ESM. You can read it all in an afternoon. No magic, no abstractions hiding what's happening.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="text-2xl font-bold mb-6">When <em>not</em> to choose Signet.js</h2>
+    <div class="space-y-4">
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-red-500 text-lg flex-shrink-0">✗</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You're building a complex SPA with routing and code-splitting</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Use React, Solid, Svelte, or Vue. Signet.js has no component model, no router, and no state management beyond flat reactive scopes.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-red-500 text-lg flex-shrink-0">✗</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You need rich transitions and animation directives</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Alpine.js's <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">x-transition</code> and Vue's transition system are excellent. Signet.js defers this to CSS.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-red-500 text-lg flex-shrink-0">✗</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">You rely heavily on server-driven partial HTML swapping</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">HTMX is purpose-built for that. Signet.js manages local client-side state; it doesn't fetch HTML from a server.</p>
+        </div>
+      </div>
+      <div class="flex gap-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+        <span class="text-red-500 text-lg flex-shrink-0">✗</span>
+        <div>
+          <div class="font-semibold text-gray-800 dark:text-gray-200 mb-1">Your team needs a large community / plugin ecosystem</div>
+          <p class="text-sm text-gray-600 dark:text-gray-400">Alpine.js has hundreds of plugins, Mastodon/Twitter communities, and years of Stack Overflow answers. Signet.js is new.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alternatives deep dive -->
+  <section id="alternatives" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-6">Alternatives Deep Dive</h2>
+
+    <div class="space-y-8">
+      <div>
+        <h3 class="text-lg font-semibold mb-3">vs Alpine.js</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">Alpine.js is the most direct competitor. Both add directives to HTML and avoid a build step. The key differences:</p>
+        <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc leading-relaxed">
+          <li>Alpine.js uses <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">eval()</code> for expressions (requires CSP <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">unsafe-eval</code>). Signet.js does not.</li>
+          <li>Alpine.js is ~40KB (min+gz); Signet.js is ~5KB (min+gz). Both are drop-in.</li>
+          <li>Alpine.js has transitions, magic helpers (<code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">$store</code>, <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">$dispatch</code>, <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">$watch</code>), and a plugin system. Signet.js is minimal.</li>
+          <li>Signet.js uses fine-grained signals; Alpine.js uses a mutation-tracking Proxy (similar to Vue's reactivity).</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold mb-3">vs petite-vue</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">petite-vue is Vue's official lightweight drop-in. It uses the same <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">v-*</code> syntax as Vue 3:</p>
+        <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc leading-relaxed">
+          <li>petite-vue expressions are full JavaScript (via <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">new Function()</code>). Not CSP-safe.</li>
+          <li>petite-vue is ~6KB — larger than Signet.js but smaller than full Vue.</li>
+          <li>petite-vue supports some Vue component features (scoped components, <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">v-scope</code>).</li>
+          <li>If you're already on Vue, petite-vue is a natural fit. If not, the Vue syntax is another thing to learn.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold mb-3">vs HTMX</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">HTMX and Signet.js are complementary, not competing:</p>
+        <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc leading-relaxed">
+          <li>HTMX swaps server-rendered HTML fragments into the page. Signet.js manages local client-side state.</li>
+          <li>You can use both: HTMX to load content, Signet.js to make individual widgets interactive.</li>
+          <li>HTMX doesn't track reactive state. Signet.js doesn't make server requests.</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold mb-3">vs Stimulus</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">Stimulus takes a more structured, class-based approach:</p>
+        <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4 list-disc leading-relaxed">
+          <li>Stimulus connects <em>controllers</em> (ES6 classes) to DOM elements. Signet.js connects <em>reactive scopes</em> to DOM elements.</li>
+          <li>Stimulus is intentionally minimal in the DOM. Signet.js strips all its attributes (zero footprint).</li>
+          <li>Stimulus works best with a bundler (Webpack, esbuild). Signet.js is a single ESM file.</li>
+          <li>Stimulus has no built-in reactivity. You manually update the DOM from controller methods. Signet.js automates this via signals.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Home</a>
+      <a href="api.html" class="hover:text-gray-700 dark:hover:text-gray-300">API Reference</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

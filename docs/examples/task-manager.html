@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Manager — Signet.js Examples</title>
+  <meta name="description" content="A fully interactive task manager built with Signet.js, demonstrating all built-in directives." />
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.8rem; line-height: 1.6; }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from '../src/signet.js';
+
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+
+    // Nav
+    createApp({ dark: darkSignal, menuOpen: false, get themeIcon() { return this.dark ? '☀️' : '🌙'; } }).mount('#site-nav');
+
+    // Task Manager App
+    createApp({
+      dark: darkSignal,
+      get themeLabel() { return this.dark ? '🌙 Dark' : '☀️ Light'; },
+
+      tasks: [
+        { text: 'Read the Signet.js README', done: true, priority: 'low' },
+        { text: 'Build something with js-scope', done: false, priority: 'medium' },
+        { text: 'Try nested scopes', done: false, priority: 'high' },
+      ],
+      newTask: '',
+      newPriority: 'medium',
+      filter: 'all',
+
+      addTask() {
+        const text = this.newTask.trim();
+        if (!text) return;
+        this.tasks = [...this.tasks, { text, done: false, priority: this.newPriority }];
+        this.newTask = '';
+      },
+      removeTask(index) {
+        this.tasks = this.tasks.filter((_, i) => i !== index);
+      },
+      toggleTask(index) {
+        this.tasks = this.tasks.map((t, i) => i === index ? { ...t, done: !t.done } : t);
+      },
+      clearDone() {
+        this.tasks = this.tasks.filter(t => !t.done);
+      },
+
+      get filteredTasks() {
+        if (this.filter === 'active') return this.tasks.filter(t => !t.done);
+        if (this.filter === 'done') return this.tasks.filter(t => t.done);
+        return this.tasks;
+      },
+      get total()       { return this.tasks.length; },
+      get doneCount()   { return this.tasks.filter(t => t.done).length; },
+      get activeCount() { return this.total - this.doneCount; },
+      get progress()    { return this.total === 0 ? 0 : Math.round(this.doneCount / this.total * 100); },
+      get timeOfDay()   {
+        const h = new Date().getHours();
+        return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+      },
+      get startedAt() { return new Date().toLocaleTimeString(); },
+    }).mount('#app');
+
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="../index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2"><span class="text-blue-500 text-lg">⚡</span> Signet.js</a>
+    <nav class="hidden md:flex items-center gap-0.5">
+      <a href="../getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+      <a href="../concepts.html"        class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+      <a href="../directives.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+      <a href="../api.html"             class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+      <a href="../comparison.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+      <a href="index.html"              class="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md" aria-current="page">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950">
+    <a href="../getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="../concepts.html"        class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+    <a href="../directives.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+    <a href="../api.html"             class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+    <a href="../comparison.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+    <a href="index.html"              class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<!-- ===== Page header ===== -->
+<div class="bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 py-8">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-500 mb-2">
+      <a href="index.html" class="hover:text-blue-600 dark:hover:text-blue-400">Examples</a>
+      <span>/</span>
+      <span class="text-gray-700 dark:text-gray-300">Task Manager</span>
+    </div>
+    <h1 class="text-3xl font-bold mb-2">Task Manager</h1>
+    <p class="text-gray-600 dark:text-gray-400 mb-4">A fully interactive CRUD app using every built-in Signet.js directive.</p>
+    <div class="flex flex-wrap gap-2">
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-for</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-if</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-show</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-model</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-bind</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-on</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-scope</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-text</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">js-once</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">computed getters</span>
+      <span class="px-2 py-0.5 text-xs bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 rounded-full border border-blue-200 dark:border-blue-800">nested scopes</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Two-column layout ===== -->
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <div class="grid lg:grid-cols-2 gap-10 items-start">
+
+    <!-- LEFT: Live demo -->
+    <div id="app" js-cloak>
+
+      <!-- ===== Header (js-text, js-once) ===== -->
+      <h2 class="text-2xl font-bold" js-text="'Good ' + timeOfDay + '!'"></h2>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+        Session started at <strong js-once js-text="startedAt"></strong> · Signet.js Task Manager
+      </p>
+
+      <!-- ===== Stats (computed properties) ===== -->
+      <div class="bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl p-5 mb-4">
+        <div class="flex justify-between items-center">
+          <div class="flex gap-6">
+            <div>
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" js-text="total"></div>
+              <div class="text-xs text-gray-600 dark:text-gray-400 uppercase">Total</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" js-text="activeCount"></div>
+              <div class="text-xs text-gray-600 dark:text-gray-400 uppercase">Active</div>
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" js-text="doneCount"></div>
+              <div class="text-xs text-gray-600 dark:text-gray-400 uppercase">Done</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-bold text-blue-600 dark:text-blue-400" js-text="progress + '%'"></div>
+            <div class="text-xs text-gray-600 dark:text-gray-400 uppercase">Progress</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== Add task form (js-model, js-on:submit.prevent, js-bind:disabled) ===== -->
+      <div class="bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl p-5 mb-4">
+        <h3 class="text-base font-semibold mb-3">Add Task</h3>
+        <form js-on:submit.prevent="addTask()" class="flex items-center gap-2">
+          <input
+            type="text"
+            js-model="newTask"
+            placeholder="What needs to be done?"
+            class="flex-1 min-w-0 px-3 py-2 border border-gray-400 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 text-sm"
+          />
+          <select
+            js-model="newPriority"
+            class="w-28 px-2 py-2 border border-gray-400 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none focus:border-blue-500 text-sm"
+          >
+            <option value="low">🟢 Low</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+          <button
+            type="submit"
+            class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg cursor-pointer disabled:opacity-50 text-sm"
+            js-bind:disabled="newTask.length === 0"
+          >Add</button>
+        </form>
+      </div>
+
+      <!-- ===== Filter tabs ===== -->
+      <div class="flex items-center gap-2 mb-2">
+        <button class="px-3 py-1 text-sm rounded-lg cursor-pointer" js-bind:class="filter === 'all' ? 'bg-blue-500 text-white' : 'border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'" js-on:click="filter = 'all'">All (<span js-text="total"></span>)</button>
+        <button class="px-3 py-1 text-sm rounded-lg cursor-pointer" js-bind:class="filter === 'active' ? 'bg-blue-500 text-white' : 'border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'" js-on:click="filter = 'active'">Active (<span js-text="activeCount"></span>)</button>
+        <button class="px-3 py-1 text-sm rounded-lg cursor-pointer" js-bind:class="filter === 'done' ? 'bg-blue-500 text-white' : 'border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'" js-on:click="filter = 'done'">Done (<span js-text="doneCount"></span>)</button>
+        <div class="flex-1"></div>
+        <button class="px-3 py-1 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg cursor-pointer" js-show="doneCount > 0" js-on:click="clearDone()">Clear done</button>
+      </div>
+
+      <!-- ===== Task list (js-for, js-if, js-bind:checked, js-on:click.stop) ===== -->
+      <div class="bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl p-5 mb-4">
+        <div js-if="filteredTasks.length === 0" class="text-center py-8 text-gray-600 dark:text-gray-400 italic">
+          No tasks to show.
+        </div>
+        <div
+          js-for="task in filteredTasks"
+          class="flex items-center gap-3 py-2.5 border-b border-gray-200 dark:border-gray-700 last:border-b-0"
+        >
+          <input
+            type="checkbox"
+            js-bind:checked="task.done"
+            js-on:click="toggleTask($index)"
+            class="cursor-pointer w-4 h-4"
+          />
+          <span
+            class="flex-1 text-sm"
+            js-text="task.text"
+            js-bind:class="task.done ? 'flex-1 text-sm line-through text-gray-500 dark:text-gray-500' : 'flex-1 text-sm text-gray-800 dark:text-gray-200'"
+          ></span>
+          <span
+            class="px-2 py-0.5 rounded-full text-xs font-semibold uppercase"
+            js-bind:class="task.priority === 'high' ? 'px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-red-500 text-white' : task.priority === 'medium' ? 'px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-400 text-gray-900' : 'px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-emerald-500 text-gray-900'"
+            js-text="task.priority"
+          ></span>
+          <button class="px-2 py-1 text-xs bg-red-100 hover:bg-red-500 text-red-600 hover:text-white dark:bg-red-900/40 dark:text-red-400 dark:hover:bg-red-600 dark:hover:text-white rounded-lg cursor-pointer transition-colors" js-on:click.stop="removeTask($index)">✕</button>
+        </div>
+      </div>
+
+      <!-- ===== Inline scope demo (nested js-scope) ===== -->
+      <h3 class="text-base font-semibold mt-6 mb-1 border-b border-gray-300 dark:border-gray-700 pb-2">Nested Scope Demo</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+        These counters use <code class="bg-gray-200 dark:bg-gray-700 px-1 rounded text-xs">js-scope</code> — no extra JS. The nested scope inherits <code class="bg-gray-200 dark:bg-gray-700 px-1 rounded text-xs">step</code> from the parent.
+      </p>
+      <div class="bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl p-5 mb-4" js-scope="{ step: 1, parentCount: 0 }">
+        <div class="flex justify-between items-center mb-3">
+          <div class="text-sm">
+            <strong>Parent</strong> · Step: <span js-text="step"></span> · Count: <span js-text="parentCount"></span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button class="px-2 py-1 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg cursor-pointer" js-on:click="parentCount = parentCount + step">+</button>
+            <button class="px-2 py-1 text-sm border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800" js-on:click="parentCount = parentCount - step">−</button>
+            <button class="px-2 py-1 text-sm border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800" js-on:click="step = step === 1 ? 5 : 1" js-text="'Step: ' + (step === 1 ? '5' : '1')">Step: 5</button>
+          </div>
+        </div>
+        <div js-scope="{ childCount: 0 }" class="p-3 border border-dashed border-gray-400 dark:border-gray-600 rounded-lg">
+          <div class="flex justify-between items-center">
+            <div class="text-sm">
+              <strong>Nested</strong> · Uses parent step (<span js-text="step"></span>) · Count: <span js-text="childCount"></span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button class="px-2 py-1 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg cursor-pointer" js-on:click="childCount = childCount + step">+</button>
+              <button class="px-2 py-1 text-sm border border-gray-400 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800" js-on:click="childCount = childCount - step">−</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Annotated source code -->
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-xl font-bold mb-4">How it works</h2>
+        <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">This app uses <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">createApp()</code> to define state, computed properties, and methods. The HTML template uses <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded text-xs">js-*</code> directives to bind reactively to that state.</p>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">App definition</h3>
+        <pre><code class="language-js">createApp({
+  tasks: [ /* initial tasks */ ],
+  newTask: '',
+  newPriority: 'medium',
+  filter: 'all',
+
+  // Methods auto-unwrap signals; use `this.x` not `this.x.value`
+  addTask() {
+    const text = this.newTask.trim();
+    if (!text) return;
+    this.tasks = [...this.tasks, {
+      text, done: false, priority: this.newPriority,
+    }];
+    this.newTask = '';
+  },
+
+  // Computed properties — re-evaluate when deps change
+  get filteredTasks() {
+    if (this.filter === 'active')
+      return this.tasks.filter(t => !t.done);
+    if (this.filter === 'done')
+      return this.tasks.filter(t => t.done);
+    return this.tasks;
+  },
+
+  get total()       { return this.tasks.length; },
+  get doneCount()   { return this.tasks.filter(t => t.done).length; },
+  get progress() {
+    return this.total === 0
+      ? 0
+      : Math.round(this.doneCount / this.total * 100);
+  },
+}).mount('#app');</code></pre>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">List rendering</h3>
+        <pre><code class="language-html">&lt;!-- js-for creates a reactive list.
+     $index is the item's position. --&gt;
+&lt;div js-for="task in filteredTasks"&gt;
+  &lt;input
+    type="checkbox"
+    js-bind:checked="task.done"
+    js-on:click="toggleTask($index)"
+  /&gt;
+  &lt;span
+    js-text="task.text"
+    js-bind:class="task.done ? 'line-through' : ''"
+  &gt;&lt;/span&gt;
+  &lt;button js-on:click.stop="removeTask($index)"&gt;
+    ✕
+  &lt;/button&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Form binding</h3>
+        <pre><code class="language-html">&lt;!-- js-on:submit.prevent prevents default,
+     js-model provides two-way binding,
+     js-bind:disabled evaluates an expression --&gt;
+&lt;form js-on:submit.prevent="addTask()"&gt;
+  &lt;input js-model="newTask" type="text" /&gt;
+  &lt;select js-model="newPriority"&gt;
+    &lt;option value="low"&gt;Low&lt;/option&gt;
+    &lt;option value="medium"&gt;Medium&lt;/option&gt;
+    &lt;option value="high"&gt;High&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;button js-bind:disabled="newTask.length === 0"&gt;
+    Add
+  &lt;/button&gt;
+&lt;/form&gt;</code></pre>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Nested scopes</h3>
+        <pre><code class="language-html">&lt;!-- Parent scope provides `step` --&gt;
+&lt;div js-scope="{ step: 1, parentCount: 0 }"&gt;
+  &lt;button js-on:click="parentCount = parentCount + step"&gt;
+    +
+  &lt;/button&gt;
+
+  &lt;!-- Child inherits `step` from parent scope chain --&gt;
+  &lt;div js-scope="{ childCount: 0 }"&gt;
+    &lt;!-- step is readable from the parent! --&gt;
+    &lt;span js-text="step"&gt;&lt;/span&gt;
+    &lt;button js-on:click="childCount = childCount + step"&gt;
+      +
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+
+      <div class="p-4 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900 rounded-xl text-sm text-blue-700 dark:text-blue-300">
+        <strong>Full source:</strong> The complete annotated source code for this example is in
+        <a href="https://github.com/sntran/signet.js/blob/main/examples/index.html" target="_blank" rel="noopener" class="underline hover:text-blue-500">examples/index.html</a>
+        in the GitHub repository.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="index.html" class="hover:text-gray-700 dark:hover:text-gray-300">All Examples</a>
+      <a href="../directives.html" class="hover:text-gray-700 dark:hover:text-gray-300">Directives</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

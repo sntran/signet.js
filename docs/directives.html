@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Directives — Signet.js</title>
+  <meta name="description" content="Complete reference for all 12 built-in Signet.js directives with syntax, examples, and notes." />
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from './src/signet.js';
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+    createApp({ dark: darkSignal, menuOpen: false, get themeIcon() { return this.dark ? '☀️' : '🌙'; } }).mount('#site-nav');
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2"><span class="text-blue-500 text-lg">⚡</span> Signet.js</a>
+    <nav class="hidden md:flex items-center gap-0.5">
+      <a href="getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+      <a href="concepts.html"        class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+      <a href="directives.html"      class="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md" aria-current="page">Directives</a>
+      <a href="api.html"             class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+      <a href="comparison.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+      <a href="examples/index.html"  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950">
+    <a href="getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="concepts.html"        class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+    <a href="directives.html"      class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md">Directives</a>
+    <a href="api.html"             class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+    <a href="comparison.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+    <a href="examples/index.html"  class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+  <div class="mb-10">
+    <div class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">Directives</div>
+    <h1 class="text-4xl font-bold mb-4">Built-in Directives</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400">Complete reference for all 12 directives. Add them as <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded">js-name</code> attributes to any HTML element.</p>
+  </div>
+
+  <!-- Quick index -->
+  <nav class="mb-12 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl" aria-label="Directive index">
+    <div class="text-xs font-semibold text-gray-500 dark:text-gray-500 uppercase tracking-wide mb-3">On this page</div>
+    <div class="flex flex-wrap gap-2">
+      <a href="#scope"  class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-scope</a>
+      <a href="#text"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-text</a>
+      <a href="#html"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-html</a>
+      <a href="#show"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-show</a>
+      <a href="#if"     class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-if</a>
+      <a href="#for"    class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-for</a>
+      <a href="#bind"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-bind</a>
+      <a href="#on"     class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-on</a>
+      <a href="#model"  class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-model</a>
+      <a href="#once"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-once</a>
+      <a href="#ref"    class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-ref</a>
+      <a href="#cloak"  class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">js-cloak</a>
+      <a href="#custom" class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md text-sm font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400 dark:hover:border-blue-600">Custom</a>
+    </div>
+  </nav>
+
+  <!-- Helper macro for directive header -->
+  <!-- ===== js-scope ===== -->
+  <section id="scope" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-scope</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400 font-medium">structural</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-scope="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Define an inline reactive scope. The expression must evaluate to a plain object. All properties become signals, getters become computeds, and methods are bound to an auto-unwrapping proxy. Child elements of the element inherit these properties. Nested <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-scope</code> creates a child scope via prototype inheritance.</p>
+    <pre><code class="language-html">&lt;div js-scope="{ count: 0, step: 1 }"&gt;
+  &lt;span js-text="count"&gt;&lt;/span&gt;
+  &lt;button js-on:click="count = count + step"&gt;+step&lt;/button&gt;
+
+  &lt;!-- Nested: inherits count and step from parent --&gt;
+  &lt;div js-scope="{ local: 'nested' }"&gt;
+    &lt;span js-text="'parent count: ' + count"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <div class="mt-3 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-200">
+      <strong>Note:</strong> <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded">js-scope</code> is processed before other directives on the same element. The element is re-walked with the new scope after the attribute is removed.
+    </div>
+  </section>
+
+  <!-- ===== js-text ===== -->
+  <section id="text" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-text</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-text="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Set the element's <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">textContent</code> to the result of the expression. Updates reactively whenever a signal it reads changes. Safe — never parses HTML.</p>
+    <pre><code class="language-html">&lt;span js-text="count"&gt;&lt;/span&gt;
+&lt;span js-text="'Hello, ' + name + '!'"&gt;&lt;/span&gt;
+&lt;span js-text="items.length + ' items'"&gt;&lt;/span&gt;
+&lt;span js-text="price.toFixed(2)"&gt;&lt;/span&gt;</code></pre>
+  </section>
+
+  <!-- ===== js-html ===== -->
+  <section id="html" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-html</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-html="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Set the element's <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">innerHTML</code> to the result of the expression. The HTML is parsed by the browser.</p>
+    <pre><code class="language-html">&lt;div js-html="richContent"&gt;&lt;/div&gt;</code></pre>
+    <div class="mt-3 p-3 bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg text-xs text-red-800 dark:text-red-200">
+      <strong>⚠️ Security:</strong> Only use <code class="bg-red-100 dark:bg-red-900 px-1 rounded">js-html</code> with trusted, sanitized content. Never use it with arbitrary user input — doing so is an XSS vulnerability.
+    </div>
+  </section>
+
+  <!-- ===== js-show ===== -->
+  <section id="show" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-show</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-show="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Toggle the element's visibility by setting <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">style.display = 'none'</code> when the expression is falsy, or removing the inline style when truthy. The element remains in the DOM and its children retain their state.</p>
+    <pre><code class="language-html">&lt;p js-show="isLoggedIn"&gt;Welcome back!&lt;/p&gt;
+&lt;div js-show="errors.length > 0" class="alert"&gt;
+  There are errors.
+&lt;/div&gt;</code></pre>
+    <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg text-xs text-blue-800 dark:text-blue-200">
+      <strong>vs js-if:</strong> <code class="bg-blue-100 dark:bg-blue-900 px-1 rounded">js-show</code> keeps the element in the DOM (cheaper to toggle frequently); <code class="bg-blue-100 dark:bg-blue-900 px-1 rounded">js-if</code> adds/removes it (better when children are expensive to create).
+    </div>
+  </section>
+
+  <!-- ===== js-if ===== -->
+  <section id="if" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-if</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400 font-medium">structural</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-if="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Conditionally render an element. When the expression becomes falsy, the element is removed from the DOM and all its effects are cleaned up. When it becomes truthy, a fresh clone of the original template is inserted and walked.</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Internally, the element is replaced with a comment anchor (<code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">&lt;!-- js-if --&gt;</code>) that tracks the DOM position.</p>
+    <pre><code class="language-html">&lt;div js-if="isLoggedIn"&gt;
+  &lt;p&gt;Welcome, &lt;span js-text="username"&gt;&lt;/span&gt;!&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;div js-if="items.length === 0"&gt;
+  No items yet.
+&lt;/div&gt;</code></pre>
+    <div class="mt-3 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-200">
+      <strong>Note:</strong> Each time the condition becomes true, a fresh clone is created and walked. Any local state inside the conditional is reset on re-entry.
+    </div>
+  </section>
+
+  <!-- ===== js-for ===== -->
+  <section id="for" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-for</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400 font-medium">structural</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-for="<em>item</em> in <em>list</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Render a list of elements. Uses start/end comment anchors to track the region. Each item gets its own child scope containing the item value and <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">$index</code>, both as signals. When the array changes, existing rows are updated in place (signals updated) and rows are added/removed at the end as needed.</p>
+    <pre><code class="language-html">&lt;ul&gt;
+  &lt;li js-for="todo in todos"&gt;
+    &lt;input type="checkbox" js-bind:checked="todo.done" /&gt;
+    &lt;span js-text="todo.text"&gt;&lt;/span&gt;
+    &lt;span js-text="'#' + ($index + 1)"&gt;&lt;/span&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;!-- Access index in event handler --&gt;
+&lt;div js-for="item in items"&gt;
+  &lt;button js-on:click="removeItem($index)"&gt;Remove&lt;/button&gt;
+  &lt;span js-text="item.name"&gt;&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+    <div class="mt-3 p-3 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg text-xs text-blue-800 dark:text-blue-200">
+      <strong>Performance:</strong> When the array length stays the same (e.g., updating an item property), Signet reuses the existing DOM rows and updates their item signal in place — no DOM creation.
+    </div>
+  </section>
+
+  <!-- ===== js-bind ===== -->
+  <section id="bind" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-bind:<em>attr</em></h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-bind:<em>attribute</em>="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Reactively bind any HTML attribute or DOM property to an expression. Value rules:</p>
+    <ul class="text-gray-600 dark:text-gray-400 text-sm space-y-1 mb-4 leading-relaxed">
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">null</code> or <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">false</code> → attribute is removed</li>
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">true</code> → attribute is set to empty string (boolean attribute)</li>
+      <li>• Any other value → <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">setAttribute(attr, String(value))</code></li>
+      <li>• Boolean DOM properties (<code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">checked</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">disabled</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">selected</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">multiple</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">readonly</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">indeterminate</code>) → set directly as <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">el[prop] = !!val</code></li>
+    </ul>
+    <pre><code class="language-html">&lt;a js-bind:href="url"&gt;Link&lt;/a&gt;
+&lt;img js-bind:src="avatarUrl" js-bind:alt="username" /&gt;
+&lt;input js-bind:disabled="isLoading" /&gt;
+&lt;input type="checkbox" js-bind:checked="task.done" /&gt;
+&lt;div js-bind:class="isActive ? 'active highlight' : ''"&gt;&lt;/div&gt;
+&lt;div js-bind:style="'color: ' + textColor"&gt;&lt;/div&gt;
+&lt;button js-bind:aria-pressed="isPressed"&gt;&lt;/button&gt;</code></pre>
+  </section>
+
+  <!-- ===== js-on ===== -->
+  <section id="on" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-on:<em>event</em></h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-400 font-medium">event</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-on:<em>event</em>[.<em>modifier</em>...]="<em>expression</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Attach a DOM event listener. The expression is evaluated when the event fires. The event object is available as <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">$event</code>.</p>
+
+    <h3 class="text-base font-semibold mb-2">Modifiers</h3>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Modifier</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Behaviour</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+          <tr><td class="px-4 py-2 font-mono text-xs">.prevent</td><td class="px-4 py-2">Calls <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">event.preventDefault()</code></td></tr>
+          <tr><td class="px-4 py-2 font-mono text-xs">.stop</td><td class="px-4 py-2">Calls <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">event.stopPropagation()</code></td></tr>
+          <tr><td class="px-4 py-2 font-mono text-xs">.self</td><td class="px-4 py-2">Only fires when <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">event.target === el</code> (ignores bubbled events)</td></tr>
+          <tr><td class="px-4 py-2 font-mono text-xs">.once</td><td class="px-4 py-2">The listener is removed after the first invocation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code class="language-html">&lt;button js-on:click="count++"&gt;Increment&lt;/button&gt;
+&lt;form js-on:submit.prevent="handleSubmit($event)"&gt;...&lt;/form&gt;
+&lt;div js-on:click.self="closeModal()"&gt;...&lt;/div&gt;
+&lt;button js-on:click.once="trackFirstClick()"&gt;...&lt;/button&gt;
+
+&lt;!-- Multiple modifiers --&gt;
+&lt;a js-on:click.prevent.stop="navigate(url)"&gt;Link&lt;/a&gt;</code></pre>
+  </section>
+
+  <!-- ===== js-model ===== -->
+  <section id="model" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-model</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-model="<em>propertyName</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Two-way binding between a form element and a scope property. Syncs from scope → DOM using an effect, and from DOM → scope by listening to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input</code> or <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">change</code> events. Supported element types:</p>
+    <ul class="text-gray-600 dark:text-gray-400 text-sm space-y-1 mb-4">
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input[type=text]</code> and other text inputs — listens to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input</code></li>
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input[type=checkbox]</code> — syncs <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">checked</code>, listens to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">change</code></li>
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input[type=radio]</code> — checks when value matches, listens to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">change</code></li>
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">select</code> — syncs <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">value</code>, listens to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">change</code></li>
+      <li>• <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">textarea</code> — listens to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">input</code></li>
+    </ul>
+    <pre><code class="language-html">&lt;input type="text" js-model="name" placeholder="Your name" /&gt;
+&lt;textarea js-model="bio"&gt;&lt;/textarea&gt;
+&lt;input type="checkbox" js-model="agreed" /&gt;
+&lt;input type="radio" value="light" js-model="theme" /&gt;
+&lt;input type="radio" value="dark"  js-model="theme" /&gt;
+&lt;select js-model="country"&gt;
+  &lt;option value="us"&gt;United States&lt;/option&gt;
+  &lt;option value="uk"&gt;United Kingdom&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+    <div class="mt-3 p-3 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg text-xs text-amber-800 dark:text-amber-200">
+      <strong>Note:</strong> The expression is a <em>property name</em> (e.g., <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded">name</code>), not a full expression (not <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded">user.name</code>). The directive reads the signal directly by key for two-way binding.
+    </div>
+  </section>
+
+  <!-- ===== js-once ===== -->
+  <section id="once" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-once</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium">one-shot</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-once="<em>expression</em>" (or use alongside js-text)</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Evaluate the expression once at mount time, with no reactive tracking. The DOM is not updated if signals referenced by the expression change later. Useful for rendering initial values that should never change (timestamps, user IDs, etc.).</p>
+    <pre><code class="language-html">&lt;!-- Timestamp set once on mount, never updates --&gt;
+&lt;span js-once js-text="startedAt"&gt;&lt;/span&gt;
+
+&lt;!-- Attribute set once --&gt;
+&lt;input js-once js-bind:placeholder="defaultPlaceholder" /&gt;</code></pre>
+  </section>
+
+  <!-- ===== js-ref ===== -->
+  <section id="ref" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-ref</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 dark:bg-green-950 text-green-700 dark:text-green-400 font-medium">reactive</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-ref="<em>name</em>"</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Assign the DOM element to a signal in the scope. The value is the element itself. On cleanup (unmount), the signal is reset to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">null</code> to prevent dangling references.</p>
+    <pre><code class="language-html">&lt;input js-ref="taskInput" type="text" js-model="newTask" /&gt;</code></pre>
+    <pre><code class="language-js">createApp({
+  newTask: '',
+  taskInput: null, // will be the &lt;input&gt; element after mount
+
+  focusInput() {
+    // this.taskInput is auto-unwrapped — it's the element directly
+    if (this.taskInput) this.taskInput.focus();
+  },
+});</code></pre>
+  </section>
+
+  <!-- ===== js-cloak ===== -->
+  <section id="cloak" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">js-cloak</h2>
+      <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 font-medium">visibility</span>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 font-mono">js-cloak (no value)</p>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">A marker attribute that is stripped during scouring. Combined with a CSS rule, it hides uninitialized content and reveals it once Signet mounts. No value or expression needed.</p>
+    <pre><code class="language-css">/* In your stylesheet or style block */
+[js-cloak] { display: none; }</code></pre>
+    <pre><code class="language-html">&lt;div js-cloak js-scope="{ count: 0 }"&gt;
+  &lt;!-- Hidden until mounted; no flash of js-text="count" --&gt;
+  &lt;span js-text="count"&gt;&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+  </section>
+
+  <!-- ===== Custom Directives ===== -->
+  <section id="custom" class="mb-14 scroll-mt-20">
+    <div class="flex items-baseline gap-3 mb-1">
+      <h2 class="text-2xl font-bold">Custom Directives</h2>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Register your own directives with <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-sm">.directive(name, handler)</code>. The handler receives a context object and can return an optional cleanup function.</p>
+
+    <h3 class="text-base font-semibold mb-2">DirectiveContext</h3>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Property</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Type</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400 text-xs">
+          <tr><td class="px-4 py-2 font-mono">el</td><td class="px-4 py-2">Element</td><td class="px-4 py-2">The bound DOM element</td></tr>
+          <tr><td class="px-4 py-2 font-mono">exp</td><td class="px-4 py-2">string</td><td class="px-4 py-2">The raw expression string</td></tr>
+          <tr><td class="px-4 py-2 font-mono">arg</td><td class="px-4 py-2">string|null</td><td class="px-4 py-2">Argument after <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">:</code> (e.g., <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">"click"</code> from <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">js-on:click</code>)</td></tr>
+          <tr><td class="px-4 py-2 font-mono">modifiers</td><td class="px-4 py-2">string[]</td><td class="px-4 py-2">Dot-separated modifiers (<code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">["prevent", "stop"]</code>)</td></tr>
+          <tr><td class="px-4 py-2 font-mono">scope</td><td class="px-4 py-2">object</td><td class="px-4 py-2">The reactive scope object</td></tr>
+          <tr><td class="px-4 py-2 font-mono">effect</td><td class="px-4 py-2">function</td><td class="px-4 py-2">The <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">effect()</code> function from signals-core</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code class="language-js">import { createApp, evaluate } from 'signet.js';
+
+createApp({ tooltip: 'Hello!' })
+  // js-tooltip="tooltipText"
+  .directive('tooltip', ({ el, exp, scope, effect }) => {
+    // effect() re-runs whenever signals read inside change
+    const dispose = effect(() => {
+      el.title = evaluate(exp, scope);
+    });
+    // Return cleanup to dispose the effect on unmount
+    return dispose;
+  })
+  .mount('#app');</code></pre>
+
+    <h3 class="text-base font-semibold mt-6 mb-2">Custom directive with argument</h3>
+    <pre><code class="language-js">// js-color:background="expr"  or  js-color:text="expr"
+.directive('color', ({ el, exp, arg, scope, effect }) => {
+  return effect(() => {
+    const val = evaluate(exp, scope);
+    if (arg === 'background') el.style.backgroundColor = val;
+    else if (arg === 'text')   el.style.color = val;
+  });
+})</code></pre>
+  </section>
+
+  <!-- ===== Next steps ===== -->
+  <section class="border-t border-gray-200 dark:border-gray-800 pt-10 mt-10">
+    <h2 class="text-xl font-bold mb-6">Next Steps</h2>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <a href="api.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">API Reference →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Complete function and type reference.</div>
+      </a>
+      <a href="examples/task-manager.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Task Manager →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">All directives in a working full app.</div>
+      </a>
+      <a href="comparison.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Comparison →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">How Signet.js compares to alternatives.</div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Home</a>
+      <a href="examples/index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Examples</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

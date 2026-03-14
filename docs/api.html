@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Reference — Signet.js</title>
+  <meta name="description" content="Complete API reference for Signet.js: Signet(), createApp(), AppBuilder, SignetApp, DirectiveContext, and all exports." />
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from './src/signet.js';
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+    createApp({ dark: darkSignal, menuOpen: false, get themeIcon() { return this.dark ? '☀️' : '🌙'; } }).mount('#site-nav');
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2"><span class="text-blue-500 text-lg">⚡</span> Signet.js</a>
+    <nav class="hidden md:flex items-center gap-0.5">
+      <a href="getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+      <a href="concepts.html"        class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+      <a href="directives.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+      <a href="api.html"             class="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md" aria-current="page">API</a>
+      <a href="comparison.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+      <a href="examples/index.html"  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950">
+    <a href="getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="concepts.html"        class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+    <a href="directives.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+    <a href="api.html"             class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md">API</a>
+    <a href="comparison.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+    <a href="examples/index.html"  class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+  <div class="mb-10">
+    <div class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">API Reference</div>
+    <h1 class="text-4xl font-bold mb-4">API Reference</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400">All public functions, types, and exports.</p>
+  </div>
+
+  <!-- Quick index -->
+  <nav class="mb-12 p-4 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl" aria-label="API index">
+    <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">On this page</div>
+    <div class="flex flex-wrap gap-2 text-sm">
+      <a href="#signet"    class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">Signet()</a>
+      <a href="#createapp" class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">createApp()</a>
+      <a href="#builder"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">AppBuilder</a>
+      <a href="#app"       class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">SignetApp</a>
+      <a href="#context"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">DirectiveContext</a>
+      <a href="#exports"   class="px-2.5 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md font-mono text-blue-600 dark:text-blue-400 hover:border-blue-400">Exports</a>
+    </div>
+  </nav>
+
+  <!-- ===== Signet() ===== -->
+  <section id="signet" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4 font-mono">Signet(rootEl, dataFn?)</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Mount Signet.js onto a root element using a shared global store. All instances created via <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">Signet()</code> on the same page share the same global store object, accessible via <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">.store()</code>.</p>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Parameter</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Type</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th></tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+          <tr><td class="px-4 py-2 font-mono text-xs">rootEl</td><td class="px-4 py-2 text-xs">Element</td><td class="px-4 py-2 text-xs">The root DOM element to bind.</td></tr>
+          <tr><td class="px-4 py-2 font-mono text-xs">dataFn</td><td class="px-4 py-2 text-xs">() => Object (optional)</td><td class="px-4 py-2 text-xs">Function returning initial data. Plain values → signals, getters → computeds.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Returns a <a href="#app" class="text-blue-600 dark:text-blue-400 hover:underline">SignetApp</a>.</p>
+    <pre><code class="language-js">import Signet from 'signet.js';
+
+const app = Signet(document.getElementById('app'), () => ({
+  count: 0,
+  get doubled() { return this.count * 2; },
+}));
+
+// Add to the global store (available to all Signet() instances)
+app.store({ theme: 'dark', locale: 'en' });
+
+// Later, tear down
+app.unmount();</code></pre>
+  </section>
+
+  <!-- ===== createApp() ===== -->
+  <section id="createapp" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4 font-mono">createApp(data)</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Create an app builder (petite-vue style). Accepts a plain object or a factory function. Call <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">.store()</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">.directive()</code>, and finally <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">.mount()</code> to activate.</p>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Parameter</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Type</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th></tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+          <tr><td class="px-4 py-2 font-mono text-xs">data</td><td class="px-4 py-2 text-xs">Object | () => Object</td><td class="px-4 py-2 text-xs">Initial app data. Getters become computeds, methods are auto-bound.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Returns an <a href="#builder" class="text-blue-600 dark:text-blue-400 hover:underline">AppBuilder</a>.</p>
+    <pre><code class="language-js">import { createApp } from 'signet.js';
+
+createApp({
+  name: 'Alice',
+  count: 0,
+  get greeting() { return 'Hi, ' + this.name; },
+  increment() { this.count = this.count + 1; },
+})
+  .store({ siteName: 'My App' })
+  .directive('focus', ({ el }) => { el.focus(); })
+  .mount('#app');</code></pre>
+  </section>
+
+  <!-- ===== AppBuilder ===== -->
+  <section id="builder" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4">AppBuilder</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">Returned by <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-sm">createApp()</code>. All methods except <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-sm">.mount()</code> return <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-sm">this</code> for chaining.</p>
+
+    <div class="space-y-6">
+
+      <div class="border border-gray-200 dark:border-gray-800 rounded-xl p-5">
+        <h3 class="font-mono font-semibold text-blue-600 dark:text-blue-400 mb-2">.store(obj)</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 leading-relaxed">Register shared global state. Properties are added to the prototype of all scopes, so any directive expression can read them. Local scope properties shadow store properties of the same name.</p>
+        <pre><code class="language-js">createApp({ count: 0 })
+  .store({
+    theme: 'dark',
+    user: { name: 'Alice', role: 'admin' },
+  })
+  .mount('#app');</code></pre>
+      </div>
+
+      <div class="border border-gray-200 dark:border-gray-800 rounded-xl p-5">
+        <h3 class="font-mono font-semibold text-blue-600 dark:text-blue-400 mb-2">.directive(name, handler)</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 leading-relaxed">Register a custom directive available as <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-{name}</code>. The handler receives a <a href="#context" class="text-blue-600 dark:text-blue-400 hover:underline">DirectiveContext</a> and may return a cleanup function.</p>
+        <pre><code class="language-js">createApp({ tooltip: '' })
+  .directive('tooltip', ({ el, exp, scope, effect }) => {
+    const dispose = effect(() => {
+      el.setAttribute('title', evaluate(exp, scope));
+    });
+    return dispose;
+  })
+  .mount('#app');</code></pre>
+      </div>
+
+      <div class="border border-gray-200 dark:border-gray-800 rounded-xl p-5">
+        <h3 class="font-mono font-semibold text-blue-600 dark:text-blue-400 mb-2">.mount(elOrSelector)</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 leading-relaxed">Activate the app by walking the root element. Accepts an <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">Element</code> or a CSS selector string. Returns a <a href="#app" class="text-blue-600 dark:text-blue-400 hover:underline">SignetApp</a>.</p>
+        <pre><code class="language-js">const app = createApp({ count: 0 }).mount('#app');
+// or
+const app = createApp({ count: 0 }).mount(document.body);</code></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SignetApp ===== -->
+  <section id="app" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4">SignetApp</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">Returned by <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-sm">.mount()</code> and <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-sm">Signet()</code>. Provides post-mount control over the app.</p>
+
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-6">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Property / Method</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Type</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400 text-xs">
+          <tr>
+            <td class="px-4 py-2 font-mono">.store(obj)</td>
+            <td class="px-4 py-2">(obj: Object) => void</td>
+            <td class="px-4 py-2">Add more properties to the global store after mounting. New keys are merged into the scope prototype.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono">.directive(name, fn)</td>
+            <td class="px-4 py-2">(name: string, fn: DirectiveHandler) => void</td>
+            <td class="px-4 py-2">Register a custom directive after mounting. Available in future walks (e.g., dynamically added elements).</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono">.unmount()</td>
+            <td class="px-4 py-2">() => void</td>
+            <td class="px-4 py-2">Dispose all reactive effects recursively, depth-first. Cleans up all signals and event listeners.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono">.scope</td>
+            <td class="px-4 py-2">Object</td>
+            <td class="px-4 py-2">The reactive scope object. Useful for debugging or programmatically reading/writing state.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre><code class="language-js">const app = createApp({ count: 0 }).mount('#app');
+
+// Read current state (signals need .value)
+console.log(app.scope.count.value); // 0
+
+// Update state programmatically
+app.scope.count.value = 42;
+
+// Add more store data after mount
+app.store({ newProp: 'hello' });
+
+// Tear down
+app.unmount();</code></pre>
+  </section>
+
+  <!-- ===== DirectiveContext ===== -->
+  <section id="context" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4">DirectiveContext</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">The object passed to custom directive handlers. Use its properties to access the element, the expression, and the reactive environment.</p>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-6">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Property</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Type</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400 text-xs">
+          <tr><td class="px-4 py-2 font-mono">el</td><td class="px-4 py-2">Element</td><td class="px-4 py-2">The DOM element bearing this directive.</td></tr>
+          <tr><td class="px-4 py-2 font-mono">exp</td><td class="px-4 py-2">string</td><td class="px-4 py-2">The raw expression string from the attribute value.</td></tr>
+          <tr><td class="px-4 py-2 font-mono">arg</td><td class="px-4 py-2">string | null</td><td class="px-4 py-2">The colon argument (e.g., <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">"click"</code> for <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">js-on:click</code>).</td></tr>
+          <tr><td class="px-4 py-2 font-mono">modifiers</td><td class="px-4 py-2">string[]</td><td class="px-4 py-2">List of dot-separated modifiers (e.g., <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">["prevent", "once"]</code>).</td></tr>
+          <tr><td class="px-4 py-2 font-mono">scope</td><td class="px-4 py-2">Object</td><td class="px-4 py-2">The reactive scope object. Contains signals and computed values. Use <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">evaluate(exp, scope)</code> to resolve the expression.</td></tr>
+          <tr><td class="px-4 py-2 font-mono">effect</td><td class="px-4 py-2">function</td><td class="px-4 py-2">The <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">effect()</code> function from <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">@preact/signals-core</code>. Use to create reactive subscriptions. The returned disposer is registered as a cleanup function automatically.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><code class="language-js">// Full custom directive example
+.directive('intersect', ({ el, exp, modifiers, scope, effect }) => {
+  const once = modifiers.includes('once');
+  const callback = evaluate(exp, scope);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        callback(entry);
+        if (once) observer.disconnect();
+      }
+    });
+  });
+
+  observer.observe(el);
+  // Return a cleanup function
+  return () => observer.disconnect();
+})</code></pre>
+  </section>
+
+  <!-- ===== Exports ===== -->
+  <section id="exports" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4">All Exports</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Named exports from both entry points:</p>
+
+    <div class="space-y-6">
+
+      <div>
+        <h3 class="text-lg font-semibold mb-3">Signet.js core</h3>
+        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+              <tr><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Export</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th></tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400 text-xs">
+              <tr><td class="px-4 py-2 font-mono">default (Signet)</td><td class="px-4 py-2">The <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">Signet(el, dataFn)</code> factory.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">createApp</td><td class="px-4 py-2">The <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">createApp(data)</code> builder.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">setDevMode</td><td class="px-4 py-2">Enable or disable dev-mode property-resolution warnings. Call before mounting.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">resolve</td><td class="px-4 py-2">Safe dot/bracket path resolver: <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">resolve('user.profile.name', scope)</code>. Returns <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">undefined</code> if any segment is null.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">evaluate</td><td class="px-4 py-2">The expression evaluator: <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">evaluate(expr, scope)</code>. Only exported from the default (CSP-safe) entry point.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold mb-3">Re-exported from @preact/signals-core</h3>
+        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+              <tr><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Export</th><th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th></tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400 text-xs">
+              <tr><td class="px-4 py-2 font-mono">signal(value)</td><td class="px-4 py-2">Create a mutable reactive value. Access via <code class="bg-gray-100 dark:bg-gray-800 px-1 rounded">.value</code>.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">computed(fn)</td><td class="px-4 py-2">Create a derived/read-only signal that re-computes when dependencies change.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">effect(fn)</td><td class="px-4 py-2">Run a side-effect function and re-run it whenever signals it reads change. Returns a disposer.</td></tr>
+              <tr><td class="px-4 py-2 font-mono">batch(fn)</td><td class="px-4 py-2">Group multiple signal writes so all effects run once after all writes are done.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <h3 class="text-lg font-semibold mt-8 mb-3">setDevMode</h3>
+    <pre><code class="language-js">import { setDevMode } from 'signet.js';
+
+// Enable warnings for undefined property access in expressions
+setDevMode(true);
+
+createApp({ count: 0 })
+  // In dev mode: accessing `oops` would log: [Signet] Cannot read 'oops'...
+  .mount('#app');</code></pre>
+
+    <h3 class="text-lg font-semibold mt-8 mb-3">resolve</h3>
+    <pre><code class="language-js">import { resolve } from 'signet.js';
+
+const scope = { user: { profile: { name: 'Alice' } } };
+
+resolve('user.profile.name', scope);  // 'Alice'
+resolve('user.missing.deep', scope);  // undefined (no throw)
+resolve('list[2]', { list: ['a','b','c'] }); // 'c'</code></pre>
+  </section>
+
+  <!-- ===== Scope Helpers ===== -->
+  <section id="scope-helpers" class="mb-14 scroll-mt-20">
+    <h2 class="text-2xl font-bold mb-4">Scope Helpers</h2>
+    <p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">Available in every directive expression as globals:</p>
+    <pre><code class="language-html">&lt;!-- Create a new signal inside an expression --&gt;
+&lt;div js-scope="{ items: $signal([]) }"&gt;...&lt;/div&gt;
+
+&lt;!-- Batch multiple updates in an event handler --&gt;
+&lt;button js-on:click="$batch(() => { count = 0; name = '' })"&gt;Reset all&lt;/button&gt;</code></pre>
+    <pre><code class="language-js">// Also available as named imports for use outside Signet
+import { signal, computed, effect, batch } from 'signet.js';</code></pre>
+  </section>
+
+</div>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Home</a>
+      <a href="examples/index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Examples</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

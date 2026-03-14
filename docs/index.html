@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signet.js — Signal-driven HTML directives</title>
+  <meta name="description" content="A tiny (~15KB), signal-driven directive engine for HTML. Zero build step. CSP-safe. Fine-grained reactivity." />
+  <!-- Dark mode: restore preference before CSS renders (no flash) -->
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+    .prose-code code { background: theme(colors.blue.50); color: theme(colors.blue.700); padding: 0.125rem 0.375rem; border-radius: 0.25rem; font-size: 0.875em; }
+    .dark .prose-code code { background: theme(colors.blue.950); color: theme(colors.blue.300); }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from './src/signet.js';
+
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (localStorage.getItem('signet-dark') === null) darkSignal.value = e.matches;
+    });
+
+    createApp({
+      dark: darkSignal,
+      menuOpen: false,
+      get themeIcon() { return this.dark ? '☀️' : '🌙'; },
+    }).mount('#site-nav');
+
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2" aria-label="Signet.js home">
+      <span class="text-blue-500 text-lg" aria-hidden="true">⚡</span> Signet.js
+    </a>
+    <nav class="hidden md:flex items-center gap-0.5" aria-label="Main navigation">
+      <a href="getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">Getting Started</a>
+      <a href="concepts.html"        class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">Concepts</a>
+      <a href="directives.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">Directives</a>
+      <a href="api.html"             class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">API</a>
+      <a href="comparison.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">Comparison</a>
+      <a href="examples/index.html"  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md transition-colors">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme"
+        class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer transition-colors" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener"
+        class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950" aria-label="Mobile navigation">
+    <a href="getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="concepts.html"        class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Concepts</a>
+    <a href="directives.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+    <a href="api.html"             class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+    <a href="comparison.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+    <a href="examples/index.html"  class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="max-w-4xl mx-auto px-4 pt-20 pb-16 text-center">
+  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-medium mb-6 border border-blue-200 dark:border-blue-800">
+    <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
+    Signal-driven &bull; ~15KB &bull; No build step
+  </div>
+  <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight mb-4">
+    <span class="text-blue-500">⚡</span> Signet.js
+  </h1>
+  <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-8">
+    Add interactivity to plain HTML with <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-base">js-</code> directives.
+    Fine-grained signal reactivity, zero build step, CSP-safe.
+  </p>
+  <div class="flex flex-wrap justify-center gap-3 mb-12">
+    <a href="getting-started.html"
+      class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium text-sm transition-colors">
+      Get Started →
+    </a>
+    <a href="examples/index.html"
+      class="px-5 py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg font-medium text-sm transition-colors">
+      See Examples
+    </a>
+    <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener"
+      class="px-5 py-2.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 text-gray-700 dark:text-gray-300 rounded-lg font-medium text-sm transition-colors">
+      GitHub ↗
+    </a>
+  </div>
+
+  <!-- Quick demo code -->
+  <div class="text-left max-w-lg mx-auto">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="text-xs text-gray-500 dark:text-gray-500 font-medium uppercase tracking-wide">Quick start — no JavaScript required</span>
+    </div>
+    <pre><code class="language-html">&lt;script src="https://unpkg.com/signet.js" defer init&gt;&lt;/script&gt;
+
+&lt;div js-scope="{ count: 0 }"&gt;
+  &lt;p js-text="'Count: ' + count"&gt;&lt;/p&gt;
+  &lt;button js-on:click="count++"&gt;Increment&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+  </div>
+</section>
+
+<!-- ===== Feature cards ===== -->
+<section class="max-w-5xl mx-auto px-4 pb-20">
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">⚡</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">Fine-Grained Reactivity</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">Powered by <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">@preact/signals-core</code>. Only the exact DOM nodes that depend on a changed value are updated — no virtual DOM diffing.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">🔒</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">CSP-Safe</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">The default entry point uses a recursive descent parser. No <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">eval()</code> or <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">new Function()</code>. Safe under strict Content-Security-Policy headers.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">🪶</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">~15KB Bundle</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">Around 15KB minified (~5KB gzip) including <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">@preact/signals-core</code>. An alternate <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">signet.js/unsafe</code> entry point skips the CSP parser for an even smaller footprint.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">🧱</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">HTML-First</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">Add <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-text</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-on:click</code>, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-if</code> and others to existing HTML. No templates, no compilation, no framework CLI.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">🫧</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">Zero Footprint</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">All <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-</code> attributes are stripped from the DOM after binding. The rendered output is clean, semantic HTML with no framework residue.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+      <div class="text-2xl mb-3">🔗</div>
+      <h3 class="font-semibold mb-1 text-gray-900 dark:text-gray-100">Composable Scopes</h3>
+      <p class="text-sm text-gray-600 dark:text-gray-400">Nest <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-scope</code> elements to create local state. Child scopes inherit parent properties via JavaScript's prototype chain.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== Why Signet.js ===== -->
+<section class="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-5xl mx-auto px-4 py-20">
+    <h2 class="text-3xl font-bold text-center mb-12">Why Signet.js?</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <div>
+        <h3 class="font-semibold text-lg mb-2">Just Enough Framework</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Alpine.js, petite-vue, and Stimulus are excellent tools. Signet.js is for when you need a handful of interactive elements in an otherwise server-rendered page — without a build pipeline, without learning a component model.</p>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-lg mb-2">Signals, Not VDOM</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Instead of diffing a virtual DOM tree on every state change, Signet.js uses fine-grained signals from <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">@preact/signals-core</code>. Only the DOM nodes that read a changed signal are updated, precisely and automatically.</p>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-lg mb-2">Read the Source</h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">The library is written in plain, readable ESM modules with no magic you can't understand in an afternoon. Pull it apart, fork it, or embed it directly — it's just JavaScript.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== ESM Quick-start ===== -->
+<section class="max-w-4xl mx-auto px-4 py-20">
+  <div class="grid md:grid-cols-2 gap-8 items-start">
+    <div>
+      <h2 class="text-2xl font-bold mb-2">CDN — No JavaScript</h2>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">The <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">init</code> attribute triggers auto-discovery of all top-level <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-scope</code> elements. No JavaScript required.</p>
+      <pre><code class="language-html">&lt;!-- Auto-initialises all js-scope elements --&gt;
+&lt;script src="https://unpkg.com/signet.js"
+  defer init&gt;&lt;/script&gt;
+
+&lt;div js-scope="{ name: '' }"&gt;
+  &lt;input js-model="name"
+    placeholder="Your name" /&gt;
+  &lt;p js-show="name.length > 0"
+    js-text="'Hello, ' + name + '!'"&gt;
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre>
+    </div>
+    <div>
+      <h2 class="text-2xl font-bold mb-2">ESM — Full Control</h2>
+      <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">Use <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">createApp()</code> when you need computed properties, methods, custom directives, or a global store.</p>
+      <pre><code class="language-js">import { createApp } from 'signet.js';
+
+createApp({
+  name: '',
+  get greeting() {
+    return this.name
+      ? 'Hello, ' + this.name + '!'
+      : '';
+  },
+  submit() {
+    alert(this.greeting);
+  },
+})
+  .mount('#app');</code></pre>
+    </div>
+  </div>
+  <div class="mt-10 text-center">
+    <a href="getting-started.html" class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 font-medium hover:underline">
+      Read the Getting Started guide →
+    </a>
+  </div>
+</section>
+
+<!-- ===== Navigation cards to all docs ===== -->
+<section class="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+  <div class="max-w-5xl mx-auto px-4 py-16">
+    <h2 class="text-2xl font-bold mb-8 text-center">Explore the Docs</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a href="getting-started.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">🚀</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Getting Started</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Installation, CDN usage, your first app.</div>
+      </a>
+      <a href="concepts.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">🧠</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Core Concepts</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Signals, scope inheritance, auto-unwrap, scouring.</div>
+      </a>
+      <a href="directives.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">📋</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Directives</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">All 12 built-in directives with examples.</div>
+      </a>
+      <a href="api.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">📐</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">API Reference</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Full API for Signet(), createApp(), and all exports.</div>
+      </a>
+      <a href="comparison.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">⚖️</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Comparison</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Pros, cons, and how it compares to Alpine.js, petite-vue.</div>
+      </a>
+      <a href="examples/index.html" class="group bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-xl p-5 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="text-xl mb-2">🎯</div>
+        <div class="font-semibold text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Examples</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">Working demos you can explore and copy from.</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="getting-started.html" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors">Docs</a>
+      <a href="examples/index.html"  class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors">Examples</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300 transition-colors">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

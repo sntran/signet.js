@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Core Concepts — Signet.js</title>
+  <meta name="description" content="Understand signals, reactive scopes, auto-unwrap, scouring, and the cleanup lifecycle in Signet.js." />
+  <script>
+    try {
+      const s = localStorage.getItem('signet-dark');
+      const p = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (s === 'true' || (s === null && p)) document.documentElement.classList.add('dark');
+    } catch(e) {}
+  </script>
+  <script type="importmap">{ "imports": { "@preact/signals-core": "https://esm.sh/@preact/signals-core@1" } }</script>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    [js-cloak] { display: none; }
+    pre code.hljs { border-radius: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+  </style>
+  <script type="module">
+    import { createApp, signal, effect } from './src/signet.js';
+    const saved = localStorage.getItem('signet-dark');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const darkSignal = signal(saved !== null ? saved === 'true' : prefersDark);
+    effect(() => {
+      document.documentElement.classList.toggle('dark', darkSignal.value);
+      localStorage.setItem('signet-dark', darkSignal.value);
+    });
+    createApp({ dark: darkSignal, menuOpen: false, get themeIcon() { return this.dark ? '☀️' : '🌙'; } }).mount('#site-nav');
+    hljs.highlightAll();
+  </script>
+</head>
+<body class="bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen">
+
+<!-- ===== Navigation ===== -->
+<header id="site-nav" js-cloak class="sticky top-0 z-50 bg-white/90 dark:bg-gray-950/90 backdrop-blur border-b border-gray-200 dark:border-gray-800">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-2">
+    <a href="index.html" class="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-1.5 mr-2"><span class="text-blue-500 text-lg">⚡</span> Signet.js</a>
+    <nav class="hidden md:flex items-center gap-0.5">
+      <a href="getting-started.html" class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+      <a href="concepts.html"        class="px-3 py-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md" aria-current="page">Concepts</a>
+      <a href="directives.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+      <a href="api.html"             class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+      <a href="comparison.html"      class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+      <a href="examples/index.html"  class="px-3 py-1.5 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button js-on:click="dark = !dark" js-text="themeIcon" title="Toggle theme" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-base cursor-pointer" aria-label="Toggle dark mode">🌙</button>
+      <a href="https://github.com/sntran/signet.js" target="_blank" rel="noopener" class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400" aria-label="View on GitHub">
+        <svg viewBox="0 0 16 16" class="w-4 h-4" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button js-on:click="menuOpen = !menuOpen" class="md:hidden w-8 h-8 flex items-center justify-center rounded-md hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer" aria-label="Toggle menu">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav js-show="menuOpen" class="md:hidden border-t border-gray-200 dark:border-gray-800 px-4 py-3 flex flex-col gap-1 bg-white dark:bg-gray-950">
+    <a href="getting-started.html" class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Getting Started</a>
+    <a href="concepts.html"        class="px-3 py-2 text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950 rounded-md">Concepts</a>
+    <a href="directives.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Directives</a>
+    <a href="api.html"             class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">API</a>
+    <a href="comparison.html"      class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Comparison</a>
+    <a href="examples/index.html"  class="px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Examples</a>
+  </nav>
+</header>
+
+<div class="max-w-3xl mx-auto px-4 py-12">
+
+  <div class="mb-10">
+    <div class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-2">Core Concepts</div>
+    <h1 class="text-4xl font-bold mb-4">How Signet.js Works</h1>
+    <p class="text-lg text-gray-600 dark:text-gray-400">The mental models behind signals, scopes, auto-unwrap, scouring, and cleanup.</p>
+  </div>
+
+  <!-- ===== Signals and Reactivity ===== -->
+  <section id="signals" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Signals and Reactivity</h2>
+
+    <h3 class="text-lg font-semibold mb-2">What is a Signal?</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">A <em>signal</em> is a reactive container for a value. Reading its <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">.value</code> property inside an <em>effect</em> registers a dependency. When the signal's value changes, all registered effects re-run automatically.</p>
+    <pre><code class="language-js">import { signal, effect } from 'signet.js';
+
+const count = signal(0);
+
+// This effect runs immediately, then re-runs whenever count changes
+effect(() => {
+  console.log('Count is now:', count.value);
+});
+
+count.value = 1; // → logs "Count is now: 1"
+count.value = 5; // → logs "Count is now: 5"</code></pre>
+
+    <h3 class="text-lg font-semibold mt-8 mb-2">Computed Signals</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">A <em>computed</em> signal derives its value from other signals. It is lazily evaluated and only re-computes when an upstream dependency changes.</p>
+    <pre><code class="language-js">import { signal, computed } from 'signet.js';
+
+const count = signal(2);
+const doubled = computed(() => count.value * 2);
+
+console.log(doubled.value); // → 4
+count.value = 10;
+console.log(doubled.value); // → 20 (recomputed lazily)</code></pre>
+
+    <h3 class="text-lg font-semibold mt-8 mb-2">Why Signals Instead of VDOM?</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">Virtual DOM frameworks (React, Vue, Svelte in older versions) compare the previous and next state of the entire UI tree on every update. Signals are more surgical: each signal tracks exactly which effects depend on it. A change to one signal only re-runs the effects that read it — there is no tree to diff.</p>
+    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">Concretely: updating a <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">count</code> signal only touches the exact DOM nodes (text nodes, attributes) that depend on <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">count</code>. Nothing else runs.</p>
+
+    <h3 class="text-lg font-semibold mt-8 mb-2">Batching Updates</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">Use <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">$batch()</code> (or the exported <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">batch()</code>) to group multiple signal writes so effects only re-run once after all writes complete.</p>
+    <pre><code class="language-js">// Without batch: two separate effect runs
+count.value = 1;
+name.value = 'Alice';
+
+// With batch: one combined effect run
+import { batch } from 'signet.js';
+batch(() => {
+  count.value = 1;
+  name.value = 'Alice';
+});</code></pre>
+  </section>
+
+  <!-- ===== Scope ===== -->
+  <section id="scope" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Reactive Scope</h2>
+
+    <h3 class="text-lg font-semibold mb-2">From Plain Object to Reactive Scope</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">When you pass a plain object to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">createApp()</code>, Signet transforms it into a reactive scope in three passes:</p>
+    <ol class="text-gray-600 dark:text-gray-400 text-sm space-y-2 mb-6 list-decimal list-inside leading-relaxed">
+      <li><strong class="text-gray-900 dark:text-gray-100">Plain values</strong> → wrapped in <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">signal()</code>. Pre-existing signals are stored as-is (no double-wrapping).</li>
+      <li><strong class="text-gray-900 dark:text-gray-100">Getter properties</strong> → wrapped in <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">computed()</code> and bound to an auto-unwrapping proxy.</li>
+      <li><strong class="text-gray-900 dark:text-gray-100">Methods</strong> → bound to a read+write proxy so <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">this.prop</code> reads and <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">this.prop = x</code> writes the underlying signal.</li>
+    </ol>
+
+    <h3 class="text-lg font-semibold mb-2">Scope Helpers</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Every scope exposes three helpers from <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">@preact/signals-core</code> for use directly in directive expressions:</p>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-6">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Helper</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+          <tr><td class="px-4 py-2 font-mono text-blue-600 dark:text-blue-400 text-xs">$signal(v)</td><td class="px-4 py-2 text-gray-600 dark:text-gray-400">Create a new signal with initial value <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">v</code>.</td></tr>
+          <tr><td class="px-4 py-2 font-mono text-blue-600 dark:text-blue-400 text-xs">$computed(fn)</td><td class="px-4 py-2 text-gray-600 dark:text-gray-400">Create a derived computed signal.</td></tr>
+          <tr><td class="px-4 py-2 font-mono text-blue-600 dark:text-blue-400 text-xs">$batch(fn)</td><td class="px-4 py-2 text-gray-600 dark:text-gray-400">Group multiple signal writes for one effect run.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-lg font-semibold mb-2">Prototype Chain Inheritance</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">Nested <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">js-scope</code> elements create child scopes via <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">Object.create(parentScope)</code>. This means every property on the parent is readable from the child, and local properties shadow parent ones — exactly like JavaScript prototype inheritance.</p>
+    <pre><code class="language-html">&lt;div js-scope="{ step: 5, count: 0 }"&gt;
+  &lt;!-- Nested scope: can read `step` from parent --&gt;
+  &lt;div js-scope="{ childCount: 0 }"&gt;
+    &lt;!-- `step` comes from the parent scope --&gt;
+    &lt;button js-on:click="childCount = childCount + step"&gt;+step&lt;/button&gt;
+    &lt;span js-text="childCount"&gt;&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mt-4 leading-relaxed">The global <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">.store()</code> object also sits on the prototype chain, so store properties are available in all scopes but can be overridden locally.</p>
+
+    <div class="mt-4 p-4 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg text-sm text-amber-800 dark:text-amber-200">
+      <strong>Note:</strong> Always use <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">for...in</code> when enumerating scope keys — <code class="bg-amber-100 dark:bg-amber-900 px-1 rounded text-xs">Object.keys()</code> does not traverse the prototype chain and will miss inherited properties.
+    </div>
+  </section>
+
+  <!-- ===== Auto-Unwrap ===== -->
+  <section id="auto-unwrap" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Auto-Unwrap</h2>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 leading-relaxed">Scope variables that are signals are automatically unwrapped when accessed in directive expressions. You write <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">count</code>, not <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">count.value</code>. This applies in three contexts:</p>
+
+    <h3 class="text-lg font-semibold mb-2">1. In directive expressions</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">The expression evaluator checks the signal brand symbol and reads <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">.value</code> transparently, registering reactive dependencies so the surrounding effect tracks this signal.</p>
+    <pre><code class="language-html">&lt;!-- count is a signal, but you write just `count` --&gt;
+&lt;span js-text="count"&gt;&lt;/span&gt;
+&lt;span js-text="count * 2"&gt;&lt;/span&gt;
+&lt;input js-bind:disabled="count === 0" /&gt;</code></pre>
+
+    <h3 class="text-lg font-semibold mt-6 mb-2">2. In computed getters</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Inside getter functions, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">this</code> is a read-only proxy that auto-unwraps signals. Reading <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">this.count</code> returns the plain value and registers it as a dependency of the computed.</p>
+    <pre><code class="language-js">createApp({
+  count: 0,
+  items: ['a', 'b', 'c'],
+
+  // `this.count` reads the signal value — no .value needed
+  get doubled() { return this.count * 2; },
+  get isEmpty()  { return this.items.length === 0; },
+});</code></pre>
+
+    <h3 class="text-lg font-semibold mt-6 mb-2">3. In methods</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Inside method functions, <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">this</code> is a read+write proxy. Reading <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">this.count</code> returns the plain value; assigning <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">this.count = x</code> writes through to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">signal.value</code>.</p>
+    <pre><code class="language-js">createApp({
+  count: 0,
+  name: '',
+
+  increment() {
+    this.count = this.count + 1; // read + write; no .value
+  },
+
+  reset() {
+    this.count = 0;
+    this.name = '';
+  },
+});</code></pre>
+
+    <h3 class="text-lg font-semibold mt-6 mb-2">Assignment and postfix in expressions</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3">Direct assignment and postfix operators in directive expressions also write through to the signal:</p>
+    <pre><code class="language-html">&lt;!-- All of these write to the underlying signal --&gt;
+&lt;button js-on:click="count++"&gt;++&lt;/button&gt;
+&lt;button js-on:click="count--"&gt;--&lt;/button&gt;
+&lt;button js-on:click="count = 0"&gt;Reset&lt;/button&gt;
+&lt;button js-on:click="name = 'Alice'"&gt;Set name&lt;/button&gt;</code></pre>
+  </section>
+
+  <!-- ===== Expression Evaluator ===== -->
+  <section id="expressions" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Expression Evaluator</h2>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">The default entry point uses a custom recursive descent parser — no <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">eval()</code> or <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">new Function()</code>. This makes it safe to use under strict CSP headers. Expression tokens are cached for performance.</p>
+
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 font-medium">Supported expression syntax:</p>
+    <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 mb-4">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900 text-left">
+          <tr>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Category</th>
+            <th class="px-4 py-2 text-gray-700 dark:text-gray-300 font-semibold">Examples</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-800 text-gray-600 dark:text-gray-400">
+          <tr><td class="px-4 py-2 font-medium">Literals</td><td class="px-4 py-2 font-mono text-xs">42, 3.14, 'hello', true, null, undefined</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Property access</td><td class="px-4 py-2 font-mono text-xs">obj.prop, items[0], user.profile.name</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Arithmetic</td><td class="px-4 py-2 font-mono text-xs">a + b, x * y, n % 2</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Comparison</td><td class="px-4 py-2 font-mono text-xs">a === b, x !== y, n &gt; 0, i &lt;= 5</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Logical</td><td class="px-4 py-2 font-mono text-xs">a &amp;&amp; b, x || y, !flag</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Ternary</td><td class="px-4 py-2 font-mono text-xs">cond ? 'yes' : 'no'</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Assignment</td><td class="px-4 py-2 font-mono text-xs">count = 5, name = 'Alice'</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Postfix</td><td class="px-4 py-2 font-mono text-xs">count++, index--</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Function calls</td><td class="px-4 py-2 font-mono text-xs">fn(), submit($event), add(a, b)</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Parenthesised</td><td class="px-4 py-2 font-mono text-xs">(a + b) * c</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="text-lg font-semibold mb-2">Developer Mode</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-3 leading-relaxed">Call <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">setDevMode(true)</code> to log warnings when property resolution fails (missing scope keys, null access). Useful while developing; should be disabled in production.</p>
+    <pre><code class="language-js">import { createApp, setDevMode } from 'signet.js';
+
+setDevMode(true); // Enable warnings
+
+createApp({ count: 0 }).mount('#app');</code></pre>
+  </section>
+
+  <!-- ===== Scouring ===== -->
+  <section id="scouring" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Scouring (Zero Footprint)</h2>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">After Signet processes each element, it removes all <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">js-*</code> attributes from the DOM. This "scouring" step has two benefits:</p>
+    <ul class="text-gray-600 dark:text-gray-400 text-sm space-y-2 mb-6 leading-relaxed">
+      <li>🧹 <strong class="text-gray-900 dark:text-gray-100">Clean output</strong> — The live DOM contains no custom attributes. DevTools show clean semantic HTML.</li>
+      <li>🔒 <strong class="text-gray-900 dark:text-gray-100">No double-processing</strong> — Structural directives like <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-if</code> and <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1 rounded text-xs">js-for</code> clone their template before removing the attribute, so cloned elements don't re-trigger the same directive.</li>
+    </ul>
+    <pre><code class="language-html">&lt;!-- Before mounting --&gt;
+&lt;span js-text="count" js-bind:class="count > 5 ? 'high' : ''"&gt;&lt;/span&gt;
+
+&lt;!-- After mounting (what lives in the DOM) --&gt;
+&lt;span class="high"&gt;7&lt;/span&gt;</code></pre>
+  </section>
+
+  <!-- ===== Cleanup ===== -->
+  <section id="cleanup" class="mb-14">
+    <h2 class="text-2xl font-bold mb-4">Cleanup and Lifecycle</h2>
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed">Every reactive directive registers a cleanup function when it creates an <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">effect()</code>. Cleanups are stored in a <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">WeakMap&lt;Element, Function[]&gt;</code> keyed by the DOM element.</p>
+
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed"><strong>Depth-first cleanup:</strong> When an element is removed (e.g., by a <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">js-if</code> becoming false), <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">runCleanups(el)</code> traverses its descendants first, then the element itself. This ensures inner effects dispose before their outer containers.</p>
+
+    <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 leading-relaxed"><strong>Unmounting:</strong> Call <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">.unmount()</code> on the returned app object to dispose all effects for the root element and its descendants.</p>
+    <pre><code class="language-js">const app = createApp({ count: 0 }).mount('#app');
+
+// Later, to tear down all reactive effects:
+app.unmount();</code></pre>
+
+    <h3 class="text-lg font-semibold mt-8 mb-2">js-ref and cleanup</h3>
+    <p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">The <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">js-ref</code> directive assigns a DOM element to a named signal. On cleanup, the signal is set to <code class="bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded text-xs">null</code> — preventing dangling references to removed elements.</p>
+  </section>
+
+  <!-- ===== Next steps ===== -->
+  <section class="border-t border-gray-200 dark:border-gray-800 pt-10 mt-10">
+    <h2 class="text-xl font-bold mb-6">Next Steps</h2>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <a href="directives.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Directives →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">All 12 built-in directives in detail.</div>
+      </a>
+      <a href="api.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">API Reference →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">All functions, types, and exports.</div>
+      </a>
+      <a href="examples/index.html" class="group border border-gray-200 dark:border-gray-800 rounded-xl p-4 hover:border-blue-400 dark:hover:border-blue-600 transition-colors">
+        <div class="font-medium text-gray-900 dark:text-gray-100 mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400">Examples →</div>
+        <div class="text-sm text-gray-500 dark:text-gray-500">A full app demonstrating all directives.</div>
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+  <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500 dark:text-gray-500">
+    <div class="flex items-center gap-1.5"><span class="text-blue-500">⚡</span> <strong class="text-gray-700 dark:text-gray-300">Signet.js</strong> — MIT License</div>
+    <nav class="flex items-center gap-4">
+      <a href="index.html"          class="hover:text-gray-700 dark:hover:text-gray-300">Home</a>
+      <a href="examples/index.html" class="hover:text-gray-700 dark:hover:text-gray-300">Examples</a>
+      <a href="https://github.com/sntran/signet.js" class="hover:text-gray-700 dark:hover:text-gray-300">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
